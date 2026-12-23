@@ -1,0 +1,61 @@
+name: Verify Lean proofs
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: ${{ matrix.project }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: compressible
+            module: Compressible.Final
+            theorem: Morrey.compressible_counterexample
+          - project: incompressible
+            module: Morrey.MainFinal
+            theorem: Morrey.incompressible_counterexample
+    defaults:
+      run:
+        shell: bash
+        working-directory: ${{ matrix.project }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install elan
+        run: |
+          set -euo pipefail
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o "$RUNNER_TEMP/elan-init.sh"
+          sh "$RUNNER_TEMP/elan-init.sh" -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+
+      - name: Download the compiled Mathlib files
+        run: lake exe cache get
+
+      - name: Build
+        run: |
+          set -euo pipefail
+          lake build 2>&1 | tee "$RUNNER_TEMP/build.log"
+          if grep -q sorryAx "$RUNNER_TEMP/build.log"; then exit 1; fi
+
+      - name: Check the axioms
+        env:
+          MODULE: ${{ matrix.module }}
+          THEOREM: ${{ matrix.theorem }}
+        run: |
+          set -euo pipefail
+          printf 'import %s\n#print axioms %s\n' "$MODULE" "$THEOREM" > "$RUNNER_TEMP/Check.lean"
+          result="$(lake env lean "$RUNNER_TEMP/Check.lean")"
+          echo "$result"
+          test "$(echo "$result" | tr -d '\n' | sed 's/  */ /g')" = \
+            "'$THEOREM' depends on axioms: [propext, Classical.choice, Quot.sound]"
+          git diff --exit-code
+          echo "PASS: $result" >> "$GITHUB_STEP_SUMMARY"

@@ -1,10 +1,17 @@
 # Rank-one convexity does not imply quasiconvexity in 3D isotropic hyperelasticity
 
+[![Verify Lean proofs](https://github.com/ssong26/Morrey33/actions/workflows/verify.yml/badge.svg?branch=main)](https://github.com/ssong26/Morrey33/actions/workflows/verify.yml?query=branch%3Amain)
+[![DOI](https://img.shields.io/badge/DOI-10.5281%2Fzenodo.25591723-blue)](https://doi.org/10.5281/zenodo.25591723)
+
 Lean 4 / Mathlib formalizations of two results: in three dimensions there are isotropic stored
 energies that are rank-one convex but not quasiconvex, one in the compressible setting and one in the
 incompressible setting.
 
-Paper: to be added.
+Paper: Siyuan Song, "Rank-one convexity does not imply quasiconvexity for isotropic energies in three
+dimensions: compressible and incompressible elasticity", Zenodo, version v1.0.0,
+<https://doi.org/10.5281/zenodo.25591723>.
+
+The paper is a preprint and has not been peer reviewed.
 
 ## Contents
 
@@ -57,7 +64,9 @@ a final theorem depends on any other axiom.
 
 ## Authorship
 
-The proofs and their formalization were produced by Claude (Anthropic).
+The author posed the problem, set the direction of the work and provided the prompts. Claude Opus 5.6
+(Anthropic) found the constructions and proofs and wrote the Lean formalisations in this repository.
+The full statement on the use of AI tools is in the paper.
 
 ## License
 
